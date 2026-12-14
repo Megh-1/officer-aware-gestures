@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Megh Shah’s BITS Pilani design project on recognising Indian traffic-police gestures from video, including the method, evaluation and full project report.">
+  <meta name="theme-color" content="#111c29">
+  <title>Officer-Aware Gesture Recognition · Megh Shah</title>
+  <link rel="icon" href="./assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./results.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="#top" aria-label="Megh Shah, back to top"><span class="mark" aria-hidden="true"></span>Megh Shah</a>
+      <nav aria-label="Project navigation">
+        <a href="#work">The work</a>
+        <a href="#results">Results</a>
+        <a class="nav-report" href="#report">Report</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="project-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="kicker"><span></span> BITS Pilani, Goa · Design Project</p>
+            <h1 id="project-title">Recognising traffic-police <em>gestures.</em></h1>
+            <p class="hero-deck">A video-based system that tracks the traffic officer, reads a sequence of body poses, and withholds a command when the signal is uncertain.</p>
+            <div class="actions">
+              <a class="button primary" href="#report">Read the report</a>
+              <a class="button on-dark" href="#results">Explore the results</a>
+            </div>
+          </div>
+          <figure class="hero-figure">
+            <div class="hero-image">
+              <img src="./assets/officer-illustration.webp" width="1448" height="1086" alt="Illustration of an Indian traffic officer directing traffic at an intersection at dusk." fetchpriority="high">
+              <span class="pose-frame" aria-hidden="true"></span>
+            </div>
+            <figcaption>AI-generated illustration</figcaption>
+          </figure>
+        </div>
+        <dl class="metrics" aria-label="Staged evaluation at a glance">
+          <div><dt>Usable staged videos</dt><dd>255</dd></div>
+          <div><dt>Participants</dt><dd>11</dd></div>
+          <div><dt>Staged holdout macro-F1</dt><dd>0.798</dd></div>
+          <div><dt>Correct on staged holdout</dt><dd>52<span> / 64</span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="work" class="section work" aria-labelledby="work-title">
+      <div class="wrap">
+        <p class="kicker"><span></span> The work</p>
+        <div class="section-intro">
+          <h2 id="work-title">From video to a command</h2>
+          <p>I built the gesture-recognition stage of a larger mobile perception project. My work covered the pose representation, model training and evaluation, the officer-selection interface, and the rules for when to release a command.</p>
+        </div>
+        <ol class="pipeline" aria-label="Gesture recognition pipeline">
+          <li><span class="step-tag">Officer selection</span><h3>Find the officer</h3><p>Match officer detections to person tracks, then select the pose associated with the active track.</p></li>
+          <li><span class="step-tag">Pose tracking</span><h3>Follow the motion</h3><p>Estimate pose on the full frame. Collect 32 samples of 13 torso-normalised joints at 15&nbsp;Hz.</p></li>
+          <li><span class="step-tag">Recognition</span><h3>Classify the gesture</h3><p>Average 12 ST-GCN++ models initialised from NTU RGB+D, using original and mirrored views.</p></li>
+          <li><span class="step-tag">Confirmation</span><h3>Release or abstain</h3><p>Require half a second of sustained confidence. Suppress output on uncertainty or tracking loss.</p></li>
+        </ol>
+        <div class="class-list">
+          <h3>Six staged classes</h3>
+          <ul aria-label="Gesture classes"><li>STOP</li><li>Go Ahead (Front)</li><li>Go Ahead (Back)</li><li>Turn Left</li><li>Turn Right</li><li>Miscellaneous</li></ul>
+        </div>
+        <details class="note">
+          <summary>How I corrected the original benchmark</summary>
+          <p>The early baseline let related samples cross between training and validation and mirrored poses without swapping the left and right labels. I kept every window and augmentation from a source video in the same split, corrected the label mapping, and tested how well the model transferred to participants it hadn’t seen during training.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="results" class="section results" aria-labelledby="results-title">
+      <div class="wrap">
+        <p class="kicker"><span></span> Evaluation</p>
+        <div class="section-intro">
+          <h2 id="results-title">What held up in testing</h2>
+          <p>Recorded gestures established a reference. External footage tested how the system handled dance, bystanders, scene cuts and times when the officer wasn’t signalling.</p>
+        </div>
+        <div class="switcher" data-switcher hidden aria-label="Evaluation views">
+          <button id="staged-tab" type="button" aria-controls="staged">Staged recordings</button>
+          <button id="external-tab" type="button" aria-controls="external">External footage</button>
+        </div>
+        <div id="staged" class="evidence-panel">
+          <div class="result-grid">
+            <section class="result-chart" aria-labelledby="staged-chart">
+              <h3 id="staged-chart">Staged macro-F1</h3>
+              <p class="chart-sub">Six-class reference · Video level · 0–1 scale</p>
+              <ul class="bars">
+                <li><span>Five-fold, grouped by video</span><strong>0.796</strong><div class="bar" style="--fill:79.6%" aria-hidden="true"></div></li>
+                <li><span>Leave-one-participant-out</span><strong>0.812</strong><div class="bar" style="--fill:81.2%" aria-hidden="true"></div></li>
+                <li><span>Fixed 64-video holdout</span><strong>0.798</strong><div class="bar" style="--fill:79.8%" aria-hidden="true"></div></li>
+              </ul>
+              <p class="fine-print">The fixed holdout shares participants with development. Its 95% bootstrap interval was 0.68–0.89 macro-F1.</p>
+            </section>
+            <aside class="finding">
+              <h3>Why I kept full-frame pose</h3>
+              <p>Cropping to detector boxes lowered five-fold macro-F1 from 0.796 to 0.711 and participant-held-out macro-F1 from 0.812 to 0.712. Crops sometimes cut off wrists, so I used the detector to choose which full-frame pose to follow.</p>
+              <p>Go Ahead (Back) was the hardest holdout class, with 0.55 F1 and three correct predictions out of six. The system recognised 9 of 13 STOP videos.</p>
+            </aside>
+          </div>
+        </div>
+        <div id="external" class="evidence-panel">
+          <div class="result-grid">
+            <section class="result-chart" aria-labelledby="external-chart">
+              <h3 id="external-chart">Frames with a command</h3>
+              <p class="chart-sub">One BBC broadcast replay · 1,338 frames · 0–100% scale</p>
+              <ul class="bars external-bars">
+                <li><span>Full-frame reference</span><strong>60.9%</strong><div class="bar" style="--fill:60.9%" aria-hidden="true"></div></li>
+                <li><span>Officer-aware selection</span><strong>14.9%</strong><div class="bar" style="--fill:14.9%" aria-hidden="true"></div></li>
+                <li><span>Selection + no-gesture class</span><strong>7.5%</strong><div class="bar" style="--fill:7.5%" aria-hidden="true"></div></li>
+              </ul>
+              <p class="fine-print">These figures measure how often the system spoke. Both officer-aware versions missed all four provisionally labelled STOP-like seconds.</p>
+            </section>
+            <aside class="finding">
+              <h3>The no-gesture result didn’t generalise</h3>
+              <p>Adding a seventh class reduced non-signalling segments with a wrong command from 38/42 to 6/42 in source-grouped validation. On the locked footage of a single officer, that count rose from 3/7 to 4/7.</p>
+              <p>Pose visibility and jitter alone distinguished staged from mined footage with AUC 0.996, suggesting the model could learn recording differences alongside the gestures themselves.</p>
+            </aside>
+          </div>
+        </div>
+        <p class="result-note"><strong>What remains open.</strong> The project evaluated staged videos, recorded footage and desktop replay. Reliable recognition across officers, moving cameras and occlusion, and performance on a handset, still need testing.</p>
+      </div>
+    </section>
+
+    <section id="report" class="section report" aria-labelledby="report-title">
+      <div class="wrap report-grid">
+        <div class="report-copy">
+          <p class="kicker"><span></span> Research report</p>
+          <h2 id="report-title">Officer-Aware Recognition of Indian Traffic-Police Gestures from Video</h2>
+          <p class="byline">Megh Shah · BITS Pilani, K. K. Birla Goa Campus<br>CS F376 Design Project · December 2026</p>
+          <p>The full report covers the evaluation splits, model comparisons, command-confirmation logic, officer selection and the limitations of the no-gesture experiments.</p>
+          <div class="actions">
+            <a class="button primary" href="./assets/design-project-report.pdf" target="_blank" rel="noopener">Open PDF <span class="sr-only">(new tab)</span></a>
+            <a class="button outline" href="./assets/design-project-report.pdf" download="Megh-Shah-Design-Project-Report.pdf">Download PDF</a>
+          </div>
+          <p class="report-meta">14 pages · Supervised by Prof. Anirban Das</p>
+        </div>
+        <figure class="paper">
+          <img src="./assets/report-cover.webp" alt="Cover of Megh Shah’s design project report." width="477" height="674" loading="lazy">
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Megh Shah · Design Project, 2026</span>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
